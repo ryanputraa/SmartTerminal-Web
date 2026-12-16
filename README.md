@@ -25,7 +25,7 @@ Live preview from the terminal's front camera, with face detection and photo cap
 
 ### Device bridge hook
 
-`hooks/use-hardware-ws.tsx` is a React hook that keeps one WebSocket open to the bridge, sends device commands and turns incoming frames into React state. Supported devices:
+`hooks/use-hardware-ws.tsx` is a React hook that keeps one WebSocket open to the bridge and sends device commands. Incoming frames are turned into screen state by `lib/hardware-messages.ts`, which has no React in it and is covered by tests. Supported devices:
 
 | Device | Commands |
 | --- | --- |
@@ -56,9 +56,11 @@ and the bridge answers with `{ "func": "<device>-<method>...", "data": { ... } }
 Requires Node.js 18 or newer.
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
+
+`--legacy-peer-deps` is needed because one UI dependency (`vaul`) still lists React 18 as a peer.
 
 Then open <http://localhost:3000>.
 
@@ -70,6 +72,15 @@ For a production build:
 npm run build
 npm start
 ```
+
+## Checks
+
+```bash
+npm run typecheck   # TypeScript
+npm test            # tests for the hardware message handling
+```
+
+GitHub Actions runs both, plus the production build, on every push and pull request.
 
 ## Project layout
 
@@ -83,6 +94,9 @@ components/
   ui/                 shadcn/ui components
 hooks/
   use-hardware-ws.tsx WebSocket hook for the hardware bridge
+lib/
+  hardware-messages.ts  Turns bridge messages into screen state
+tests/                Node test runner tests
 ```
 
 ## Status
